@@ -1,4 +1,3 @@
-
 """Fetch public GitHub contribution data without the GitHub API."""
 
 from __future__ import annotations
@@ -14,11 +13,12 @@ import requests
 from bs4 import BeautifulSoup
 from bs4.element import Tag
 
-
 USERNAME = "HarshitB6"
 CONTRIBUTIONS_URL = f"https://github.com/users/{USERNAME}/contributions"
+
 ROOT_DIR = Path(__file__).resolve().parent.parent
 OUTPUT_PATH = ROOT_DIR / "data" / "contributions.json"
+
 REQUEST_HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -26,7 +26,10 @@ REQUEST_HEADERS = {
         "Chrome/127.0.0.0 Safari/537.36"
     )
 }
-TOOLTIP_COUNT_PATTERN = re.compile(r"(?P<count>\d+)\s+contribution")
+
+TOOLTIP_COUNT_PATTERN = re.compile(
+    r"(?P<count>\d+)\s+contribution"
+)
 
 
 @dataclass(frozen=True)
@@ -61,27 +64,44 @@ class ContributionFetcher:
             headers=REQUEST_HEADERS,
             timeout=30,
         )
+
         response.raise_for_status()
+
         soup = BeautifulSoup(response.text, "html.parser")
+
         days = self._parse_days(soup)
+
         if not days:
             raise RuntimeError(
                 "No contribution cells were found in the GitHub contributions page."
             )
 
         total_contributions = sum(day.count for day in days)
+
         return ContributionSnapshot(
             username=self.username,
             source=self.source_url,
-            generated_at=datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
+            generated_at=(
+                datetime.now(UTC)
+                .replace(microsecond=0)
+                .isoformat()
+                .replace("+00:00", "Z")
+            ),
             total_contributions=total_contributions,
             start_date=days[0].date,
             end_date=days[-1].date,
             days=days,
         )
 
-    def _parse_days(self, soup: BeautifulSoup) -> list[ContributionDay]:
-        cells = soup.select("table.ContributionCalendar-grid td.ContributionCalendar-day")
+    def _parse_days(
+        self,
+        soup: BeautifulSoup,
+    ) -> list[ContributionDay]:
+
+        cells = soup.select(
+            "table.ContributionCalendar-grid td.ContributionCalendar-day"
+        )
+
         if not cells:
             cells = soup.select("rect.ContributionCalendar-day")
 
@@ -92,14 +112,20 @@ class ContributionFetcher:
         }
 
         parsed_days: list[ContributionDay] = []
+
         for cell in cells:
             day_value = cell.get("data-date")
             count_value = cell.get("data-level")
+
             if not day_value or count_value is None:
                 continue
 
             try:
-                raw_count = self._extract_count(cell, tooltip_by_target)
+                raw_count = self._extract_count(
+                    cell,
+                    tooltip_by_target,
+                )
+
                 parsed_days.append(
                     ContributionDay(
                         date=day_value,
@@ -107,12 +133,15 @@ class ContributionFetcher:
                         level=int(count_value),
                     )
                 )
+
             except ValueError as error:
                 raise RuntimeError(
-                    f"GitHub contribution payload contained an unexpected value: {error}"
+                    "GitHub contribution payload contained "
+                    f"an unexpected value: {error}"
                 ) from error
 
         parsed_days.sort(key=lambda day: day.date)
+
         return parsed_days
 
     def _extract_count(
@@ -120,20 +149,28 @@ class ContributionFetcher:
         cell: Tag,
         tooltip_by_target: dict[str, str],
     ) -> int:
+
         raw_count = cell.get("data-count")
+
         if raw_count is not None:
             return int(raw_count)
 
-        tooltip_text = tooltip_by_target.get(cell.get("id", ""), "")
+        tooltip_text = tooltip_by_target.get(
+            cell.get("id", ""),
+            "",
+        )
+
         if tooltip_text.startswith("No contributions"):
             return 0
 
         match = TOOLTIP_COUNT_PATTERN.search(tooltip_text)
+
         if match:
             return int(match.group("count"))
 
         raise RuntimeError(
-            f"Could not determine contribution count for {cell.get('data-date', 'unknown date')}."
+            "Could not determine contribution count for "
+            f"{cell.get('data-date', 'unknown date')}."
         )
 
     def _build_session(self) -> requests.Session:
@@ -142,22 +179,49 @@ class ContributionFetcher:
         return session
 
 
-def write_snapshot(snapshot: ContributionSnapshot, output_path: Path) -> None:
-    output_path.parent.mkdir(parents=True, exist_ok=True)
+def write_snapshot(
+    snapshot: ContributionSnapshot,
+    output_path: Path,
+) -> None:
+
+    output_path.parent.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
     output_path.write_text(
-        json.dumps(snapshot.to_json(), indent=2) + "\n",
+        json.dumps(
+            snapshot.to_json(),
+            indent=2,
+        )
+        + "\n",
         encoding="utf-8",
     )
 
 
 def main() -> None:
-    snapshot = ContributionFetcher(USERNAME, CONTRIBUTIONS_URL).fetch()
-    write_snapshot(snapshot, OUTPUT_PATH)
-    start = date.fromisoformat(snapshot.start_date)
-    end = date.fromisoformat(snapshot.end_date)
+    snapshot = ContributionFetcher(
+        USERNAME,
+        CONTRIBUTIONS_URL,
+    ).fetch()
+
+    write_snapshot(
+        snapshot,
+        OUTPUT_PATH,
+    )
+
+    start = date.fromisoformat(
+        snapshot.start_date
+    )
+
+    end = date.fromisoformat(
+        snapshot.end_date
+    )
+
     print(
-        f"Saved {snapshot.total_contributions} contributions for "
-        f"{snapshot.username} from {start.isoformat()} to {end.isoformat()}."
+        f"Saved {snapshot.total_contributions} contributions "
+        f"for {snapshot.username} from "
+        f"{start.isoformat()} to {end.isoformat()}."
     )
 
 
