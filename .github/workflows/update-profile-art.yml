@@ -44,5 +44,5 @@ jobs:
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: "chore: refresh profile art"
+          commit_author: "github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
           file_pattern: contrib-heatmap.svg activity-graph.svg info-card.svg
-          skip_fetch: true
