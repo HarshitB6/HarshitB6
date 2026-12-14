@@ -18,12 +18,12 @@ def avatar_ascii(url):
  try:
   req=urllib.request.Request(url+"&s=512",headers={"User-Agent":"github-profile-readme"})
   with urllib.request.urlopen(req,timeout=30) as r: im=Image.open(BytesIO(r.read())).convert("L")
-  im=ImageOps.fit(im,(46,28)); im=ImageOps.autocontrast(im,cutoff=1); im=ImageOps.equalize(im)
-  glyphs=" .,:;!+?ox%#@"; shades=["#0e4429","#087f48","#16a34a","#39d353","#8cff9c"]; lines=[]
+  im=ImageOps.fit(im,(60,42)); im=ImageOps.autocontrast(im,cutoff=2)
+  glyphs=" .,:;irsXA253hMHGS#9B&@"; shades=["#052e16","#064e3b","#087f48","#15803d","#16a34a","#22c55e","#39d353","#8cff9c"]; lines=[]
   for y in range(im.height):
    line=""
    for x in range(im.width):
-    v=im.getpixel((x,y)); level=min(4,v//52); char=glyphs[min(len(glyphs)-1,v*(len(glyphs)-1)//256)]; line+=f'<tspan fill="{shades[level]}">{esc(char)}</tspan>'
+    v=im.getpixel((x,y)); level=min(7,v//32); char=glyphs[min(len(glyphs)-1,v*(len(glyphs)-1)//256)]; line+=f'<tspan fill="{shades[level]}">{esc(char)}</tspan>'
    lines.append(line)
   return lines
  except Exception as e:
@@ -50,7 +50,7 @@ try:
 except Exception as e: print("Contribution data unavailable:",e)
 # Large Neofetch panel, with the GitHub avatar converted into green matrix ASCII.
 b=txt(28,38,U+"@github:~$ neofetch",14,BLUE,"bold")
-for i,line in enumerate(avatar_ascii(u.get("avatar_url", ""))): b+=f'<text x="28" y="{78+i*13}" font-family="monospace" font-size="12">{line}</text>'
+for i,line in enumerate(avatar_ascii(u.get("avatar_url", ""))): b+=f'<text x="28" y="{65+i*9}" font-family="monospace" font-size="8">{line}</text>'
 b+=txt(405,102,U+"@github",18,BLUE,"bold")+txt(520,102,"──────────────────────────────────────────",13,MUTED)
 account=dt.datetime.fromisoformat(u["created_at"].replace("Z","+00:00")); age=dt.datetime.now(dt.timezone.utc)-account
 fields=[("Name",u.get("name") or U),("Role",u.get("bio") or "Computer Science student"),("Uptime",f"{age.days//365} years, {(age.days%365)//30} months on GitHub"),("Languages",", ".join(k for k,v in ranked[:4]) or "Not listed")]
