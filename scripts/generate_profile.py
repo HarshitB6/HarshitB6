@@ -1,6 +1,6 @@
 import datetime as dt, html, json, os, urllib.request, urllib.parse
 from io import BytesIO
-from PIL import Image
+from PIL import Image, ImageOps
 U=os.getenv("GITHUB_USERNAME","HarshitB6"); T=os.getenv("GITHUB_TOKEN",""); API="https://api.github.com"
 BG="#0d1117"; FG="#d7e0e8"; MUTED="#8b949e"; BLUE="#58a6ff"; GREEN="#3fb950"; BORDER="#2b628b"
 def esc(x): return html.escape(str(x or ""),quote=True)
@@ -11,22 +11,24 @@ def get(url,payload=None):
  if b: h["Content-Type"]="application/json"
  with urllib.request.urlopen(urllib.request.Request(url,data=b,headers=h),timeout=30) as r: return json.load(r)
 def txt(x,y,s,size=15,color=FG,weight="normal",anchor="start"): return f'<text x="{x}" y="{y}" fill="{color}" font-family="monospace" font-size="{size}" font-weight="{weight}" text-anchor="{anchor}">{esc(s)}</text>'
-def panel(cmd,w,h,body): return f'<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 {w} {h}" role="img" style="font-family:monospace"><rect width="{w}" height="{h}" rx="14" fill="{BG}"/><rect x="1" y="1" width="{w-2}" height="{h-2}" rx="13" fill="none" stroke="{BORDER}"/><circle cx="22" cy="22" r="6" fill="#ff5f56"/><circle cx="42" cy="22" r="6" fill="#ffbd2e"/><circle cx="62" cy="22" r="6" fill="#27c93f"/>{txt(88,27,U+"@github:~$ "+cmd,14,BLUE,"bold")}{body}</svg>'
+def panel(cmd,w,h,body): return f'<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 {w} {h}" role="img" style="font-family:monospace"><rect width="{w}" height="{h}" rx="14" fill="{BG}"/><rect x="1" y="1" width="{w-2}" height="{h-2}" rx="13" fill="none" stroke="{BORDER}"/><rect x="2" y="2" width="{w-4}" height="40" rx="12" fill="#171d23"/><circle cx="22" cy="22" r="6" fill="#ff5f56"/><circle cx="42" cy="22" r="6" fill="#ffbd2e"/><circle cx="62" cy="22" r="6" fill="#27c93f"/>{body}</svg>'
+def neon_panel(w,h,body): return f'<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 {w} {h}" role="img" style="font-family:monospace"><rect width="{w}" height="{h}" rx="14" fill="{BG}"/><rect x="1" y="1" width="{w-2}" height="{h-2}" rx="13" fill="none" stroke="{BORDER}"/>{body}</svg>'
 def save(n,s): open(n,"w",encoding="utf-8").write(s+"\n")
 def avatar_ascii(url):
  try:
-  req=urllib.request.Request(url+"&s=384",headers={"User-Agent":"github-profile-readme"})
-  with urllib.request.urlopen(req,timeout=30) as r: im=Image.open(BytesIO(r.read())).convert("L").resize((36,22))
-  glyphs=" .,:-=+*#%@"; shades=["#0e4429","#087f48","#16a34a","#39d353","#8cff9c"]; lines=[]
+  req=urllib.request.Request(url+"&s=512",headers={"User-Agent":"github-profile-readme"})
+  with urllib.request.urlopen(req,timeout=30) as r: im=Image.open(BytesIO(r.read())).convert("L")
+  im=ImageOps.fit(im,(46,28)); im=ImageOps.autocontrast(im,cutoff=1); im=ImageOps.equalize(im)
+  glyphs=" .,:;!+?ox%#@"; shades=["#0e4429","#087f48","#16a34a","#39d353","#8cff9c"]; lines=[]
   for y in range(im.height):
    line=""
    for x in range(im.width):
-    v=im.getpixel((x,y)); level=min(4,v//52); line+=f'<tspan fill="{shades[level]}">{esc(glyphs[min(9,v//26)])}</tspan>'
+    v=im.getpixel((x,y)); level=min(4,v//52); char=glyphs[min(len(glyphs)-1,v*(len(glyphs)-1)//256)]; line+=f'<tspan fill="{shades[level]}">{esc(char)}</tspan>'
    lines.append(line)
   return lines
  except Exception as e:
   print("Avatar unavailable:",e)
-  return [esc("harshit@github")]
+  return [esc("HarshitB6")]
 u=get(f"{API}/users/{urllib.parse.quote(U)}")
 r=get(f"{API}/users/{urllib.parse.quote(U)}/repos?type=owner&sort=updated&per_page=100")
 r=[x for x in r if not x.get("fork") and not x.get("private")]
@@ -47,8 +49,8 @@ try:
  d=get("https://api.github.com/graphql",{"query":q,"variables":{"login":U,"from":start.isoformat()+"T00:00:00Z","to":today.isoformat()+"T23:59:59Z"}}); cal=d["data"]["user"]["contributionsCollection"]["contributionCalendar"]; contrib=cal["totalContributions"]; days=[x for w in cal["weeks"] for x in w["contributionDays"]]
 except Exception as e: print("Contribution data unavailable:",e)
 # Large Neofetch panel, with the GitHub avatar converted into green matrix ASCII.
-b=txt(28,76,U+"@github:~$ neofetch",14,BLUE,"bold")
-for i,line in enumerate(avatar_ascii(u.get("avatar_url", ""))): b+=f'<text x="28" y="{116+i*15}" font-family="monospace" font-size="12">{line}</text>'
+b=txt(28,38,U+"@github:~$ neofetch",14,BLUE,"bold")
+for i,line in enumerate(avatar_ascii(u.get("avatar_url", ""))): b+=f'<text x="28" y="{78+i*13}" font-family="monospace" font-size="12">{line}</text>'
 b+=txt(405,102,U+"@github",18,BLUE,"bold")+txt(520,102,"──────────────────────────────────────────",13,MUTED)
 account=dt.datetime.fromisoformat(u["created_at"].replace("Z","+00:00")); age=dt.datetime.now(dt.timezone.utc)-account
 fields=[("Name",u.get("name") or U),("Role",u.get("bio") or "Computer Science student"),("Uptime",f"{age.days//365} years, {(age.days%365)//30} months on GitHub"),("Languages",", ".join(k for k,v in ranked[:4]) or "Not listed")]
@@ -69,7 +71,7 @@ b+=txt(420,336,f"Followers: ........ {u.get('followers',0)}  |  Following: .....
 b+=txt(420,360,f"Contributions: ..... {contrib}  |  Active days: ....... {active}",14,FG)
 b+=txt(420,384,f"Streak: ............ {current}d  |  Best streak: ....... {best}d",14,FG)
 b+=txt(28,447,U+"@github:~$",14,BLUE,"bold")
-save("profile-card.svg",panel("neofetch",1000,470,b))
+save("profile-card.svg",neon_panel(1000,470,b))
 # Project directory panel in the same terminal/window treatment.
 rows=txt(30,72,"$ ls ~/projects",15,FG,"bold")
 for i,x in enumerate(r[:7]):
