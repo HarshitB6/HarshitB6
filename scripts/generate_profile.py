@@ -25,7 +25,7 @@ try:
  d=get("https://api.github.com/graphql",{"query":q,"variables":{"login":U,"from":start.isoformat()+"T00:00:00Z","to":today.isoformat()+"T23:59:59Z"}}); cal=d["data"]["user"]["contributionsCollection"]["contributionCalendar"]; contrib=cal["totalContributions"]; days=[x for w in cal["weeks"] for x in w["contributionDays"]]
 except Exception as e: print("Contribution data unavailable",e)
 # Neofetch card
-art=["          .-=========-.","        .'     ___     '.","       /     .'   '.     \","      |     /  .-.  |     |","      |    |  (   )  |    |","      |     |  '-'  |     |","       \     '.___.'     /","        '.             .'","          '-._______.-'","             ||   ||","            _||___||_","              |   |","             _|   |_" ]
+art=["          .-=========-.","        |    ___    |","       |   .---.   |","       |  | o o |  |","       |  |  ^  |  |","       |   '---'   |","        |         |","         '._..._.'","           |   |","          _|___|_","            | |","           _| |_" ]
 b=txt(30,76,U+"@github:~$ neofetch",14,BLUE,"bold")
 for i,line in enumerate(art): b+=txt(30,117+i*22,line,15,GREEN)
 b+=txt(420,102,U+"@github",19,BLUE,"bold")+txt(535,102,"──────────────────────────────────────",13,MUTED)
