@@ -32,9 +32,9 @@ jobs:
         run: |
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git pull --rebase origin main
           git add profile-card.svg projects.svg languages.svg contributions.svg
           git diff --cached --quiet || git commit -m "Update live GitHub profile cards"
+          git pull --rebase origin main
           cards_sha=$(git rev-parse HEAD)
           python scripts/update_image_refs.py "$cards_sha"
           git add README.md
