@@ -125,7 +125,7 @@ class ContributionHeatmap:
 
         svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 {layout.width} {layout.height}" role="img" aria-labelledby="title desc">
   <title id="title">GitHub contribution heatmap for Harshit Bhardwaj</title>
-  <desc id="desc">Animated contribution calendar showing {total_contributions} public contributions over the last year.</desc>
+  <desc id="desc">Animated contribution calendar showing {total_contributions} profile contributions over the last year.</desc>
   <defs>
     <linearGradient id="frameGlow" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#0e2037" />
@@ -184,7 +184,7 @@ class ContributionHeatmap:
   </g>
   {wave_overlay}
   {legend_markup}
-  <text class="footer" x="{LEFT_PADDING}" y="{layout.height - 16}">{total_contributions} contributions recorded from public profile activity.</text>
+  <text class="footer" x="{LEFT_PADDING}" y="{layout.height - 16}">{total_contributions} contributions recorded from GitHub profile activity.</text>
 </svg>
 """
         output_path.write_text(svg, encoding="utf-8")
@@ -195,7 +195,7 @@ class ContributionHeatmap:
         width = LEFT_PADDING + grid_width + RIGHT_PADDING
 
         metadata_items = self._layout_items(
-            ["53 weeks", "Real public profile activity", "Diagonal single-pass reveal"],
+            ["53 weeks", "GitHub profile activity", "Diagonal single-pass reveal"],
             start_x=LEFT_PADDING,
             end_x=LEFT_PADDING + grid_width,
             y_start=TITLE_Y + TITLE_TO_META_GAP,
