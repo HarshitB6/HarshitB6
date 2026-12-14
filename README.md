@@ -1,7 +1,7 @@
 
 <div align="center">
 
-# `harshit@github ~$`
+# `HarshitB6@github ~$`
 
 <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=24&duration=3200&pause=900&color=7EE7FF&center=true&vCenter=true&width=900&lines=Computer+Science+Student;AI+%7C+ML+%7C+Backend+Developer;Building+DocuMind+and+intelligent+developer+tools;Open+to+Software+Engineering+Internship+opportunities" alt="Typing intro" />
 
