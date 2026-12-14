@@ -3,7 +3,7 @@ name: Update profile art
 on:
   workflow_dispatch:
   schedule:
-    - cron: "17 2 * * *"
+    - cron: "0 * * * *"
 
 permissions: {}
 
