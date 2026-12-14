@@ -56,8 +56,9 @@ account=dt.datetime.fromisoformat(u["created_at"].replace("Z","+00:00")); age=dt
 fields=[("Name",u.get("name") or U),("Role",u.get("bio") or "Computer Science student"),("Uptime",f"{age.days//365} years, {(age.days%365)//30} months on GitHub"),("Languages",", ".join(k for k,v in ranked[:4]) or "Not listed")]
 for i,(k,v) in enumerate(fields):
  y=138+i*25; b+=txt(420,y,k+":",14,BLUE,"bold")+txt(548,y,"..........................",13,MUTED)+txt(575,y,v,14,FG)
-b+=txt(420,249,"Contact",14,BLUE,"bold")+txt(548,249,"GitHub:..........................",14,MUTED)+txt(750,249,"github.com/"+U,14,FG)
-b+=txt(420,285,"GitHub Stats",14,BLUE,"bold")+txt(548,285,"────────────────────────────────────────",13,MUTED)
+b+=txt(420,249,"Contact",14,BLUE,"bold")+txt(548,249,"Email:",14,MUTED)+f'<a href="mailto:harshitbhardwaj205@gmail.com">{txt(610,249,"harshitbhardwaj205@gmail.com",14,FG)}</a>'
+b+=txt(548,272,"GitHub:",14,MUTED)+f'<a href="https://github.com/{U}">{txt(610,272,"github.com/"+U,14,FG)}</a>'
+b+=txt(420,306,"GitHub Stats",14,BLUE,"bold")+txt(548,306,"────────────────────────────────────────",13,MUTED)
 active=sum(1 for x in days if x["contributionCount"]); current=best=run=0
 for x in days:
  if x["contributionCount"]: run+=1; best=max(best,run)
@@ -66,10 +67,10 @@ for x in reversed(days):
  if x["contributionCount"]: current+=1
  elif current: break
 stars=sum(x.get("stargazers_count",0) for x in r)
-b+=txt(420,312,f"Repos: ............ {len(r)}  |  Stars: ............ {stars}",14,FG)
-b+=txt(420,336,f"Followers: ........ {u.get('followers',0)}  |  Following: ......... {u.get('following',0)}",14,FG)
-b+=txt(420,360,f"Contributions: ..... {contrib}  |  Active days: ....... {active}",14,FG)
-b+=txt(420,384,f"Streak: ............ {current}d  |  Best streak: ....... {best}d",14,FG)
+b+=txt(420,333,f"Repos: ............ {len(r)}  |  Stars: ............ {stars}",14,FG)
+b+=txt(420,357,f"Followers: ........ {u.get('followers',0)}  |  Following: ......... {u.get('following',0)}",14,FG)
+b+=txt(420,381,f"Contributions: ..... {contrib}  |  Active days: ....... {active}",14,FG)
+b+=txt(420,405,f"Streak: ............ {current}d  |  Best streak: ....... {best}d",14,FG)
 b+=txt(28,447,U+"@github:~$",14,BLUE,"bold")
 save("profile-card.svg",neon_panel(1000,470,b))
 # Project directory panel in the same terminal/window treatment.
