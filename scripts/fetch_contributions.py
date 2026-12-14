@@ -8,6 +8,7 @@ from dataclasses import asdict, dataclass
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import requests
 from bs4 import BeautifulSoup
@@ -50,12 +51,12 @@ def make_snapshot(source: str, total: int, days: list[ContributionDay]) -> Contr
     return ContributionSnapshot(USERNAME, source, timestamp(), total, days[0].date, days[-1].date, days)
 
 def fetch_authenticated(session: requests.Session, token: str) -> ContributionSnapshot:
-    end = date.today()
+    # Use the profile owner's local calendar date; the Actions runner uses UTC.
+    end = datetime.now(ZoneInfo("Asia/Kolkata")).date()
     start = end - timedelta(days=364)
     query = """query($login: String!, $from: DateTime!, $to: DateTime!) {
       user(login: $login) {
         contributionsCollection(from: $from, to: $to) {
-
           contributionCalendar { totalContributions
             weeks { contributionDays { date contributionCount contributionLevel } }
           }
