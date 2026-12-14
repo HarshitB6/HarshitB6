@@ -7,6 +7,7 @@ on:
   push:
     paths:
       - "scripts/generate_profile.py"
+      - "scripts/update_image_refs.py"
       - ".github/workflows/update-profile.yml"
 
 permissions:
@@ -27,11 +28,15 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_USERNAME: HarshitB6
         run: python scripts/generate_profile.py
-      - name: Commit updated cards
+      - name: Commit refreshed cards and README links
         run: |
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git pull --rebase origin main
           git add profile-card.svg projects.svg languages.svg contributions.svg
           git diff --cached --quiet || git commit -m "Update live GitHub profile cards"
-          git pull --rebase origin main
+          cards_sha=$(git rev-parse HEAD)
+          python scripts/update_image_refs.py "$cards_sha"
+          git add README.md
+          git diff --cached --quiet || git commit -m "Refresh immutable profile image links"
           git push
