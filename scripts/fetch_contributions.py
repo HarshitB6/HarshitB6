@@ -55,8 +55,8 @@ def fetch_authenticated(session: requests.Session, token: str) -> ContributionSn
     query = """query($login: String!, $from: DateTime!, $to: DateTime!) {
       user(login: $login) {
         contributionsCollection(from: $from, to: $to) {
-          totalContributions
-          contributionCalendar {
+
+          contributionCalendar { totalContributions
             weeks { contributionDays { date contributionCount contributionLevel } }
           }
         }
@@ -81,7 +81,7 @@ def fetch_authenticated(session: requests.Session, token: str) -> ContributionSn
             day = item["date"]
             if start.isoformat() <= day <= end.isoformat():
                 days.append(ContributionDay(day, int(item["contributionCount"]), LEVELS[item["contributionLevel"]]))
-    return make_snapshot("GitHub GraphQL contributionsCollection (public and private totals)", int(collection["totalContributions"]), days)
+    return make_snapshot("GitHub GraphQL contributionsCollection (public and private totals)", int(collection["contributionCalendar"]["totalContributions"]), days)
 
 def fetch_public(session: requests.Session) -> ContributionSnapshot:
     response = session.get(CONTRIBUTIONS_URL, timeout=30)
