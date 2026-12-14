@@ -84,7 +84,7 @@ harshit@github ~$ git stats
 harshit@github ~$ profile-activity --living
 ```
 
-<img src="https://github-readme-activity-graph.vercel.app/graph?username=HarshitB6&bg_color=08111f&color=d7f3ff&line=19a7d8&point=7ee7ff&area=true&hide_border=true" alt="Activity graph" width="100%" />
+<img src="./activity-graph.svg" alt="Activity graph" width="100%" />
 
 ```bash
 harshit@github ~$ connect --list
